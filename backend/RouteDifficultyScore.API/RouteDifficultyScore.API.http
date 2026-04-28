@@ -1,0 +1,6 @@
+@RouteDifficultyScore.API_HostAddress = http://localhost:5105
+
+GET {{RouteDifficultyScore.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="RouteDifficultyScore.API/RouteDifficultyScore.API.csproj" />
+  <Project Path="RouteDifficultyScore.Core/RouteDifficultyScore.Core.csproj" />
+  <Project Path="RouteDifficultyScore.Infrastructure/RouteDifficultyScore.Infrastructure.csproj" />
+  <Project Path="RouteDifficultyScore.Tests/RouteDifficultyScore.Tests.csproj" />
+</Solution>

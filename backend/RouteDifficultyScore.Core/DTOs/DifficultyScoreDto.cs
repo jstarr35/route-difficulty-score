@@ -1,0 +1,16 @@
+namespace RouteDifficultyScore.Core.DTOs;
+
+public class DifficultyScoreDto
+{
+    public int Id { get; set; }
+    public int? ActivityId { get; set; }
+    public double Score { get; set; }
+    public double ElevationScore { get; set; }
+    public double GradeScore { get; set; }
+    public double WeatherScore { get; set; }
+    public double SurfaceScore { get; set; }
+    public double EffortDeviationScore { get; set; }
+    public double PercentileVsHistory { get; set; }
+    public string Classification { get; set; } = string.Empty;
+    public string ComparisonMessage { get; set; } = string.Empty;
+}
