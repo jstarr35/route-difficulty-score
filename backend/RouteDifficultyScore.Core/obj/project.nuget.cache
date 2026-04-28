@@ -1,11 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "NPdbhYCH3ls=",
+  "dgSpecHash": "tINA1EPYUpE=",
   "success": true,
   "projectFilePath": "/home/runner/work/route-difficulty-score/route-difficulty-score/backend/RouteDifficultyScore.Core/RouteDifficultyScore.Core.csproj",
-  "expectedPackageFiles": [
-    "/tmp/codeql-scratch-af99830bab379a6c/dbs/csharp/working/packages/microsoft.netcore.app.ref/10.0.5/microsoft.netcore.app.ref.10.0.5.nupkg.sha512",
-    "/tmp/codeql-scratch-af99830bab379a6c/dbs/csharp/working/packages/microsoft.aspnetcore.app.ref/10.0.5/microsoft.aspnetcore.app.ref.10.0.5.nupkg.sha512"
-  ],
+  "expectedPackageFiles": [],
   "logs": []
 }

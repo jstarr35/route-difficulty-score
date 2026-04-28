@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RouteDifficultyScore.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c8646be9fc9a0ceabff87b5b81a9c80b9a2568c9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3774da2289ca72b04e8629fb5e29b596d4d200c4")]
 [assembly: System.Reflection.AssemblyProductAttribute("RouteDifficultyScore.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RouteDifficultyScore.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

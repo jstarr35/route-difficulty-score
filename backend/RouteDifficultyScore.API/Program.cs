@@ -10,8 +10,8 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? "Host=localhost;Database=route_difficulty;Username=postgres;Password=postgres";
-builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+    ?? "Server=localhost;Database=RouteDifficultyScore;Trusted_Connection=True;TrustServerCertificate=True";
+builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddHangfire(config => config.UseMemoryStorage());
 builder.Services.AddHangfireServer();
 builder.Services.AddHttpClient<IStravaService, StravaService>();
