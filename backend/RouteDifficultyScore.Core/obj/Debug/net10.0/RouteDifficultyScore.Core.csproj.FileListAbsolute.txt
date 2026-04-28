@@ -1,0 +1,12 @@
+/home/runner/work/route-difficulty-score/route-difficulty-score/backend/RouteDifficultyScore.Core/bin/Debug/net10.0/RouteDifficultyScore.Core.deps.json
+/home/runner/work/route-difficulty-score/route-difficulty-score/backend/RouteDifficultyScore.Core/bin/Debug/net10.0/RouteDifficultyScore.Core.dll
+/home/runner/work/route-difficulty-score/route-difficulty-score/backend/RouteDifficultyScore.Core/bin/Debug/net10.0/RouteDifficultyScore.Core.pdb
+/home/runner/work/route-difficulty-score/route-difficulty-score/backend/RouteDifficultyScore.Core/obj/Debug/net10.0/RouteDifficultyScore.Core.GeneratedMSBuildEditorConfig.editorconfig
+/home/runner/work/route-difficulty-score/route-difficulty-score/backend/RouteDifficultyScore.Core/obj/Debug/net10.0/RouteDifficultyScore.Core.AssemblyInfoInputs.cache
+/home/runner/work/route-difficulty-score/route-difficulty-score/backend/RouteDifficultyScore.Core/obj/Debug/net10.0/RouteDifficultyScore.Core.AssemblyInfo.cs
+/home/runner/work/route-difficulty-score/route-difficulty-score/backend/RouteDifficultyScore.Core/obj/Debug/net10.0/RouteDifficultyScore.Core.csproj.CoreCompileInputs.cache
+/home/runner/work/route-difficulty-score/route-difficulty-score/backend/RouteDifficultyScore.Core/obj/Debug/net10.0/RouteDifficultyScore.Core.sourcelink.json
+/home/runner/work/route-difficulty-score/route-difficulty-score/backend/RouteDifficultyScore.Core/obj/Debug/net10.0/RouteDifficultyScore.Core.dll
+/home/runner/work/route-difficulty-score/route-difficulty-score/backend/RouteDifficultyScore.Core/obj/Debug/net10.0/refint/RouteDifficultyScore.Core.dll
+/home/runner/work/route-difficulty-score/route-difficulty-score/backend/RouteDifficultyScore.Core/obj/Debug/net10.0/RouteDifficultyScore.Core.pdb
+/home/runner/work/route-difficulty-score/route-difficulty-score/backend/RouteDifficultyScore.Core/obj/Debug/net10.0/ref/RouteDifficultyScore.Core.dll
