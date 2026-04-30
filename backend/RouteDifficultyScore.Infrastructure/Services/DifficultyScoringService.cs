@@ -6,20 +6,11 @@ using RouteDifficultyScore.Infrastructure.Data;
 
 namespace RouteDifficultyScore.Infrastructure.Services;
 
-public class DifficultyScoringService : IDifficultyScoringService
+public class DifficultyScoringService(AppDbContext db, IUserBaselineService baselineService) : IDifficultyScoringService
 {
-    private readonly AppDbContext _db;
-    private readonly IUserBaselineService _baselineService;
-
-    public DifficultyScoringService(AppDbContext db, IUserBaselineService baselineService)
-    {
-        _db = db;
-        _baselineService = baselineService;
-    }
-
     public async Task<DifficultyScore> ComputeScoreAsync(int activityId)
     {
-        var activity = await _db.Activities
+        var activity = await db.Activities
             .Include(a => a.RouteMetrics)
             .Include(a => a.WeatherSnapshot)
             .Include(a => a.DifficultyScore)
@@ -39,8 +30,8 @@ public class DifficultyScoringService : IDifficultyScoringService
 
     private async Task<DifficultyScore> ComputeScoreInternalAsync(RouteMetrics routeMetrics, int userId, int? activityId, WeatherSnapshot? weather)
     {
-        var allMetrics = await _db.RouteMetrics
-            .Where(r => r.ActivityId.HasValue && _db.Activities.Any(a => a.Id == r.ActivityId && a.UserId == userId))
+        var allMetrics = await db.RouteMetrics
+            .Where(r => r.ActivityId.HasValue && db.Activities.Any(a => a.Id == r.ActivityId && a.UserId == userId))
             .ToListAsync();
 
         double userAvgElevPerMile = allMetrics.Count > 0 ? allMetrics.Average(m => m.ElevationPerMile) : 100;
@@ -51,9 +42,9 @@ public class DifficultyScoringService : IDifficultyScoringService
         double surfaceScore = ComputeSurfaceScore(routeMetrics.SurfaceType);
         double weatherScore = ComputeWeatherScore(weather);
 
-        double predictedEffort = await _baselineService.PredictEffortAsync(userId, routeMetrics);
-        int clusterIdForBaseline = _baselineService.DetermineTerrainCluster(routeMetrics.ElevationPerMile, gradeDistribution);
-        var baseline = await _baselineService.GetBaselineAsync(userId, clusterIdForBaseline);
+        double predictedEffort = await baselineService.PredictEffortAsync(userId, routeMetrics);
+        int clusterIdForBaseline = baselineService.DetermineTerrainCluster(routeMetrics.ElevationPerMile, gradeDistribution);
+        var baseline = await baselineService.GetBaselineAsync(userId, clusterIdForBaseline);
         double baselineEffort = baseline?.AvgPace ?? predictedEffort;
         double effortDeviationScore = ComputeEffortDeviationScore(predictedEffort, baselineEffort);
 
@@ -77,7 +68,7 @@ public class DifficultyScoringService : IDifficultyScoringService
 
         if (activityId.HasValue)
         {
-            var existing = await _db.DifficultyScores.FirstOrDefaultAsync(s => s.ActivityId == activityId);
+            var existing = await db.DifficultyScores.FirstOrDefaultAsync(s => s.ActivityId == activityId);
             if (existing != null)
             {
                 existing.Score = score.Score;
@@ -88,12 +79,12 @@ public class DifficultyScoringService : IDifficultyScoringService
                 existing.EffortDeviationScore = score.EffortDeviationScore;
                 existing.PercentileVsHistory = score.PercentileVsHistory;
                 existing.Classification = score.Classification;
-                _db.DifficultyScores.Update(existing);
-                await _db.SaveChangesAsync();
+                db.DifficultyScores.Update(existing);
+                await db.SaveChangesAsync();
                 return existing;
             }
-            _db.DifficultyScores.Add(score);
-            await _db.SaveChangesAsync();
+            db.DifficultyScores.Add(score);
+            await db.SaveChangesAsync();
         }
 
         return score;
@@ -154,8 +145,8 @@ public class DifficultyScoringService : IDifficultyScoringService
 
     private async Task<double> ComputePercentileAsync(int userId, double score)
     {
-        var scores = await _db.DifficultyScores
-            .Where(s => s.ActivityId.HasValue && _db.Activities.Any(a => a.Id == s.ActivityId && a.UserId == userId))
+        var scores = await db.DifficultyScores
+            .Where(s => s.ActivityId.HasValue && db.Activities.Any(a => a.Id == s.ActivityId && a.UserId == userId))
             .Select(s => s.Score)
             .ToListAsync();
 

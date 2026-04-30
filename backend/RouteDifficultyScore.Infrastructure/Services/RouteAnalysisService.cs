@@ -6,20 +6,11 @@ using RouteDifficultyScore.Infrastructure.Data;
 
 namespace RouteDifficultyScore.Infrastructure.Services;
 
-public class RouteAnalysisService : IRouteAnalysisService
+public class RouteAnalysisService(AppDbContext db, IGradeAnalysisService gradeAnalysis) : IRouteAnalysisService
 {
-    private readonly AppDbContext _db;
-    private readonly IGradeAnalysisService _gradeAnalysis;
-
-    public RouteAnalysisService(AppDbContext db, IGradeAnalysisService gradeAnalysis)
-    {
-        _db = db;
-        _gradeAnalysis = gradeAnalysis;
-    }
-
     public async Task<RouteMetrics> AnalyzeRouteAsync(int activityId)
     {
-        var activity = await _db.Activities
+        var activity = await db.Activities
             .Include(a => a.Streams)
             .FirstOrDefaultAsync(a => a.Id == activityId)
             ?? throw new InvalidOperationException($"Activity {activityId} not found");
@@ -36,23 +27,30 @@ public class RouteAnalysisService : IRouteAnalysisService
 
         var metrics = ComputeMetrics(elevations, distances);
         metrics.ActivityId = activityId;
-        metrics.DistanceMeters = activity.DistanceMeters;
-        metrics.ElevationGainMeters = activity.ElevationGainMeters;
+        if (metrics.DistanceMeters <= 0)
+            metrics.DistanceMeters = activity.DistanceMeters;
+        if (metrics.ElevationGainMeters <= 0)
+            metrics.ElevationGainMeters = activity.ElevationGainMeters;
+        if (metrics.ElevationPerMile <= 0 && metrics.DistanceMeters > 0 && metrics.ElevationGainMeters > 0)
+            metrics.ElevationPerMile = metrics.ElevationGainMeters / (metrics.DistanceMeters / 1609.34);
 
-        var existing = await _db.RouteMetrics.FirstOrDefaultAsync(r => r.ActivityId == activityId);
+        var existing = await db.RouteMetrics.FirstOrDefaultAsync(r => r.ActivityId == activityId);
         if (existing != null)
         {
+            existing.DistanceMeters = metrics.DistanceMeters;
+            existing.ElevationGainMeters = metrics.ElevationGainMeters;
             existing.ElevationPerMile = metrics.ElevationPerMile;
             existing.AvgGrade = metrics.AvgGrade;
             existing.MaxGrade = metrics.MaxGrade;
             existing.GradeDistributionJson = metrics.GradeDistributionJson;
-            _db.RouteMetrics.Update(existing);
-            await _db.SaveChangesAsync();
+            existing.SurfaceType = metrics.SurfaceType;
+            db.RouteMetrics.Update(existing);
+            await db.SaveChangesAsync();
             return existing;
         }
 
-        _db.RouteMetrics.Add(metrics);
-        await _db.SaveChangesAsync();
+        db.RouteMetrics.Add(metrics);
+        await db.SaveChangesAsync();
         return metrics;
     }
 
@@ -73,21 +71,21 @@ public class RouteAnalysisService : IRouteAnalysisService
             if (elDelta > 0) elevGain += elDelta;
             if (dDelta > 0)
             {
-                grades.Add(_gradeAnalysis.ComputeGrade(elDelta, dDelta));
+                grades.Add(gradeAnalysis.ComputeGrade(elDelta, dDelta));
                 segDistances.Add(dDelta);
             }
         }
 
         double elevPerMile = totalDist > 0 ? elevGain / (totalDist / 1609.34) : 0;
-        var gradeDist = _gradeAnalysis.ComputeGradeDistribution(grades, segDistances);
+        var gradeDist = gradeAnalysis.ComputeGradeDistribution(grades, segDistances);
 
         return new RouteMetrics
         {
             DistanceMeters = totalDist,
             ElevationGainMeters = elevGain,
             ElevationPerMile = elevPerMile,
-            AvgGrade = _gradeAnalysis.ComputeAvgGrade(grades),
-            MaxGrade = _gradeAnalysis.ComputeMaxGrade(grades),
+            AvgGrade = gradeAnalysis.ComputeAvgGrade(grades),
+            MaxGrade = gradeAnalysis.ComputeMaxGrade(grades),
             GradeDistributionJson = JsonSerializer.Serialize(gradeDist),
             CreatedAt = DateTime.UtcNow
         };

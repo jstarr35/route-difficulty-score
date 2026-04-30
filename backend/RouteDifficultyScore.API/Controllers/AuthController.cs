@@ -8,35 +8,26 @@ namespace RouteDifficultyScore.API.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController : ControllerBase
+public class AuthController(IStravaService stravaService, AppDbContext db, IConfiguration config, ILogger<AuthController> logger) : ControllerBase
 {
-    private readonly IStravaService _stravaService;
-    private readonly AppDbContext _db;
-
-    public AuthController(IStravaService stravaService, AppDbContext db)
-    {
-        _stravaService = stravaService;
-        _db = db;
-    }
-
     [HttpGet("strava/login")]
     public IActionResult StravaLogin()
     {
-        string state = Guid.NewGuid().ToString("N");
-        string url = _stravaService.GetAuthorizationUrl(state);
+        var redirectUri = config["Strava:RedirectUri"] ?? "http://localhost:5105/api/auth/strava/callback";
+        var url = stravaService.GetAuthorizationUrl(redirectUri);
         return Redirect(url);
     }
 
     [HttpGet("strava/callback")]
-    public async Task<IActionResult> StravaCallback([FromQuery] string code, [FromQuery] string state, [FromQuery] string? error = null)
+    public async Task<IActionResult> StravaCallback([FromQuery] string code, [FromQuery] string? state = null, [FromQuery] string? error = null)
     {
         if (!string.IsNullOrEmpty(error))
             return BadRequest(new { error = "Strava authorization denied" });
 
-        var tokenData = await _stravaService.ExchangeCodeForTokenAsync(code);
+        var tokenData = await stravaService.ExchangeCodeForTokenAsync(code);
         var athleteId = tokenData.Athlete.Id.ToString();
 
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.StravaAthleteId == athleteId);
+        var user = await db.Users.FirstOrDefaultAsync(u => u.StravaAthleteId == athleteId);
         if (user == null)
         {
             user = new User
@@ -46,7 +37,7 @@ public class AuthController : ControllerBase
                 RefreshToken = tokenData.RefreshToken,
                 TokenExpiry = DateTimeOffset.FromUnixTimeSeconds(tokenData.ExpiresAt).UtcDateTime
             };
-            _db.Users.Add(user);
+            db.Users.Add(user);
         }
         else
         {
@@ -54,7 +45,9 @@ public class AuthController : ControllerBase
             user.RefreshToken = tokenData.RefreshToken;
             user.TokenExpiry = DateTimeOffset.FromUnixTimeSeconds(tokenData.ExpiresAt).UtcDateTime;
         }
-        await _db.SaveChangesAsync();
-        return Redirect($"{Request.Scheme}://{Request.Host}/dashboard?userId={user.Id}");
+        await db.SaveChangesAsync();
+
+        var frontendBaseUrl = config["Frontend:BaseUrl"] ?? "http://localhost:4200";
+        return Redirect($"{frontendBaseUrl.TrimEnd('/')}/dashboard?userId={user.Id}");
     }
 }

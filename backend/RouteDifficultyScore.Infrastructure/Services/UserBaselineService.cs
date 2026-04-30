@@ -5,26 +5,19 @@ using RouteDifficultyScore.Infrastructure.Data;
 
 namespace RouteDifficultyScore.Infrastructure.Services;
 
-public class UserBaselineService : IUserBaselineService
+public class UserBaselineService(AppDbContext db) : IUserBaselineService
 {
-    private readonly AppDbContext _db;
-
-    public UserBaselineService(AppDbContext db)
-    {
-        _db = db;
-    }
-
     public async Task<UserBaseline?> GetBaselineAsync(int userId, int terrainClusterId)
     {
-        return await _db.UserBaselines
+        return await db.UserBaselines
             .FirstOrDefaultAsync(b => b.UserId == userId && b.TerrainClusterId == terrainClusterId);
     }
 
     public async Task RecalculateBaselineAsync(int userId)
     {
-        var activities = await _db.Activities
+        var activities = await db.Activities
             .Include(a => a.RouteMetrics)
-            .Where(a => a.UserId == userId && a.RouteMetrics != null)
+            .Where(a => a.UserId == userId && a.RouteMetrics != null && a.DistanceMeters > 100)
             .ToListAsync();
 
         var clusterGroups = activities
@@ -39,11 +32,11 @@ public class UserBaselineService : IUserBaselineService
             double avgPower = acts.Where(a => a.AverageWatts.HasValue).Select(a => a.AverageWatts!.Value).DefaultIfEmpty(0).Average();
             double stdDev = ComputeStdDev(acts.Select(a => a.MovingTimeSeconds / (a.DistanceMeters / 1000.0)).ToList());
 
-            var baseline = await _db.UserBaselines.FirstOrDefaultAsync(b => b.UserId == userId && b.TerrainClusterId == group.Key);
+            var baseline = await db.UserBaselines.FirstOrDefaultAsync(b => b.UserId == userId && b.TerrainClusterId == group.Key);
             if (baseline == null)
             {
                 baseline = new UserBaseline { UserId = userId, TerrainClusterId = group.Key };
-                _db.UserBaselines.Add(baseline);
+                db.UserBaselines.Add(baseline);
             }
             baseline.AvgPace = avgPace;
             baseline.AvgPower = avgPower;
@@ -51,7 +44,7 @@ public class UserBaselineService : IUserBaselineService
             baseline.SampleSize = acts.Count;
         }
 
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
     }
 
     public int DetermineTerrainCluster(double elevationPerMile, GradeDistribution gradeDistribution)

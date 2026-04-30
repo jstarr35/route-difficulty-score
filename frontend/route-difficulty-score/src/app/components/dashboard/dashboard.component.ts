@@ -119,7 +119,7 @@ import { AuthService } from '../../services/auth.service';
     .dashboard-container { padding: 24px; max-width: 1200px; margin: 0 auto; }
     .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
     .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
-    .stat-value { font-size: 2rem; font-weight: 700; color: #3f51b5; }
+    .stat-value { font-size: 2rem; font-weight: 700; color: #3f51b5; line-height: 1.0; }
     .stat-label { font-size: 0.875rem; color: #666; }
     .table-card { margin-bottom: 24px; }
     .full-width { width: 100%; }
@@ -174,7 +174,7 @@ export class DashboardComponent implements OnInit {
     this.activityService.syncActivities(userId).subscribe({
       next: () => {
         this.syncing.set(false);
-        this.snackBar.open('Activities synced!', 'Close', { duration: 3000 });
+        this.snackBar.open('Activity sync queued', 'Close', { duration: 3000 });
         this.loadActivities();
       },
       error: () => { this.syncing.set(false); this.snackBar.open('Sync failed', 'Close', { duration: 3000 }); }

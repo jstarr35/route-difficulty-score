@@ -86,7 +86,7 @@ import { AuthService } from '../../services/auth.service';
     .comparison-container { padding: 24px; max-width: 1200px; margin: 0 auto; }
     .subtitle { color: #666; margin-bottom: 24px; }
     .summary-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
-    .stat-value { font-size: 2.5rem; font-weight: 700; }
+    .stat-value { font-size: 2.5rem; font-weight: 700; line-height: 1.0; }
     .stat-label { font-size: 0.875rem; font-weight: 600; text-transform: uppercase; }
     .easy { color: #2e7d32; }
     .moderate { color: #ef6c00; }

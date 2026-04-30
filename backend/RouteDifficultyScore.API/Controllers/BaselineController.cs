@@ -8,21 +8,12 @@ namespace RouteDifficultyScore.API.Controllers;
 
 [ApiController]
 [Route("api/baseline")]
-public class BaselineController : ControllerBase
+public class BaselineController(AppDbContext db, IUserBaselineService baselineService) : ControllerBase
 {
-    private readonly AppDbContext _db;
-    private readonly IUserBaselineService _baselineService;
-
-    public BaselineController(AppDbContext db, IUserBaselineService baselineService)
-    {
-        _db = db;
-        _baselineService = baselineService;
-    }
-
     [HttpGet]
     public async Task<ActionResult<UserBaselineDto>> GetBaseline([FromQuery] int userId)
     {
-        var baselines = await _db.UserBaselines.Where(b => b.UserId == userId).ToListAsync();
+        var baselines = await db.UserBaselines.Where(b => b.UserId == userId).ToListAsync();
         return Ok(new UserBaselineDto
         {
             UserId = userId,

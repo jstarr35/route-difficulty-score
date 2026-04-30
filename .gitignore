@@ -159,4 +159,5 @@ docker-compose.override.yml
 *.pid
 *.seed
 *.pid.lock
-/backend/RouteDifficultyScore.API/bin/Debug/net10.0/ca/Hangfire.Core.resources.dll
+/backend/RouteDifficultyScore.API/bin
+strava-openapi.json

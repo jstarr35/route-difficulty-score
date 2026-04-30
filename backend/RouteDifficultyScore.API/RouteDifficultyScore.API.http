@@ -4,3 +4,46 @@ GET {{RouteDifficultyScore.API_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+# BaselineController.GetBaseline
+GET {{RouteDifficultyScore.API_HostAddress}}/api/baseline?userId=1
+Accept: application/json
+
+###
+# RoutesController.GetDifficulty
+GET {{RouteDifficultyScore.API_HostAddress}}/api/routes/1/difficulty
+Accept: application/json
+
+###
+# RoutesController.AnalyzeRoute
+POST {{RouteDifficultyScore.API_HostAddress}}/api/routes/analyze
+Content-Type: application/json
+Accept: application/json
+
+{
+  "distanceMeters": 10000,
+  "elevationGainMeters": 250,
+  "elevationProfile": [100, 120, 135, 128, 150],
+  "distanceProfile": [0, 2500, 5000, 7500, 10000],
+  "surfaceType": "asphalt",
+  "userId": 1
+}
+
+###
+# AuthController.StravaLogin
+GET {{RouteDifficultyScore.API_HostAddress}}/api/auth/strava/login
+Accept: application/json
+
+###
+# AuthController.StravaCallback
+GET {{RouteDifficultyScore.API_HostAddress}}/api/auth/strava/callback?code=sample-code&state=sample-state
+Accept: application/json
+
+###
+# ActivitiesController.GetActivities
+GET {{RouteDifficultyScore.API_HostAddress}}/api/activities?userId=1
+Accept: application/json
+
+###
+# ActivitiesController.SyncActivities
+POST {{RouteDifficultyScore.API_HostAddress}}/api/activities/sync?userId=1
+Accept: application/json
